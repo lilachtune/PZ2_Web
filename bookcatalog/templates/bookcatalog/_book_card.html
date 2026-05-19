@@ -1,0 +1,54 @@
+{% load book_tags %}
+<!--
+    _book_card.html — карточка книги.
+    Подключается через {% include "bookcatalog/_book_card.html" with book=book %}
+
+    Встроенные теги/фильтры:
+      - {% for %}...{% empty %}   — перебор жанров
+      - {% if %}                  — условный вывод описания
+      - |date                     — форматирование даты добавления
+
+    Кастомные теги/фильтры:
+      - {% star_rating %}         — звёзды рейтинга
+      - {{ price|rubles }}        — форматирование цены
+-->
+<div class="card" style="margin-bottom:1rem;">
+
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+        <div style="flex:1;">
+            <h3 style="margin-bottom:.25rem;">
+                <a href="{% url 'bookcatalog:book-detail' book.pk %}">«{{ book.title }}»</a>
+            </h3>
+            <p class="meta">{{ book.author.full_name }} &bull; {{ book.year }}</p>
+        </div>
+
+        <div style="text-align:right; flex-shrink:0;">
+            {# Кастомный тег: звёзды рейтинга #}
+            {% star_rating book.rating %}
+            <span class="badge badge-{{ book.status }}">{{ book.get_status_display }}</span>
+        </div>
+    </div>
+
+    {# Встроенный тег if: показываем описание только если оно есть #}
+    {% if book.description %}
+    <p style="margin:.75rem 0 .5rem; color:#444;">{{ book.description }}</p>
+    {% endif %}
+
+    <div style="display:flex; align-items:center; gap:1.5rem; margin-top:.5rem; flex-wrap:wrap;">
+
+        {# Кастомный фильтр rubles: форматирует цену #}
+        <span class="price">{{ book.price|rubles }}</span>
+
+        {# Встроенный тег for: перебираем жанры #}
+        {% if book.genres.all %}
+        <span class="text-muted">
+            {% for genre in book.genres.all %}
+                <a href="?genre={{ genre.slug }}" class="filter-btn" style="display:inline;">{{ genre.name }}</a>{% if not forloop.last %} {% endif %}
+            {% endfor %}
+        </span>
+        {% endif %}
+
+        {# Встроенный фильтр date: дата добавления #}
+        <span class="meta">Добавлено: {{ book.created_at|date:"d.m.Y" }}</span>
+    </div>
+</div>

@@ -1,0 +1,109 @@
+{% extends "bookcatalog/base.html" %}
+{% load book_tags %}
+
+{% block title %}«{{ book.title }}» | КнигоМир{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 2rem;
+    }
+    .detail-table td:first-child {
+        color: var(--muted);
+        font-family: Arial, sans-serif;
+        font-size: .85rem;
+        width: 140px;
+        padding: .4rem 0;
+    }
+    .detail-table td:last-child { padding: .4rem 0; font-weight: 500; }
+    @media (max-width: 700px) { .detail-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<p style="margin-bottom:1rem;">
+    <a href="{% url 'bookcatalog:book-list' %}">← Назад к каталогу</a>
+</p>
+
+<h1 class="page-title">«{{ book.title }}»</h1>
+
+<div class="detail-grid">
+
+    {# ── Левая колонка ── #}
+    <div>
+        <div class="card" style="margin-bottom:1.5rem;">
+            <h2 style="margin-bottom:1rem; font-size:1.1rem;">О книге</h2>
+            {# Встроенный тег if #}
+            {% if book.description %}
+                <p>{{ book.description }}</p>
+            {% else %}
+                <p class="text-muted">Описание отсутствует.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom:1rem; font-size:1.1rem;">Характеристики</h2>
+            <table class="detail-table" style="width:100%; border-collapse:collapse;">
+                <tr>
+                    <td>Автор</td>
+                    <td>{{ book.author.full_name }}</td>
+                </tr>
+                <tr>
+                    <td>Год издания</td>
+                    <td>{{ book.year }}</td>
+                </tr>
+                <tr>
+                    <td>Страниц</td>
+                    <td>{{ book.pages }}</td>
+                </tr>
+                <tr>
+                    <td>Жанры</td>
+                    <td>
+                        {# Встроенный тег for с forloop.last #}
+                        {% for genre in book.genres.all %}
+                            {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            <span class="text-muted">не указаны</span>
+                        {% endfor %}
+                    </td>
+                </tr>
+                <tr>
+                    <td>Статус</td>
+                    <td>
+                        <span class="badge badge-{{ book.status }}">
+                            {{ book.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Добавлено</td>
+                    {# Встроенный фильтр date #}
+                    <td>{{ book.created_at|date:"d F Y" }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    {# ── Правая колонка ── #}
+    <div>
+        <div class="card" style="text-align:center; padding:2rem 1.5rem;">
+            <div style="font-size:2rem; margin-bottom:.5rem;">
+                {# Кастомный тег star_rating #}
+                {% star_rating book.rating %}
+            </div>
+            <p class="text-muted" style="margin-bottom:1.5rem;">Рейтинг книги</p>
+
+            {# Кастомный фильтр rubles #}
+            <div class="price" style="font-size:1.75rem; margin-bottom:1.5rem;">
+                {{ book.price|rubles }}
+            </div>
+        </div>
+
+        {% include "bookcatalog/_author_bio.html" with author=book.author %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "bookcatalog/base.html" %}
+{% load book_tags %}
+
+{% block title %}Авторы | КнигоМир{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">✍️ Авторы</h1>
+
+<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:1rem;">
+    {# Встроенный тег for / empty #}
+    {% for author in authors %}
+    <div class="card">
+        <h3 style="margin-bottom:.4rem;">{{ author.full_name }}</h3>
+        {# Встроенный тег if #}
+        {% if author.birth_year %}
+            <p class="meta">Год рождения: {{ author.birth_year }}</p>
+        {% endif %}
+        <p class="meta" style="margin-top:.4rem;">Книг в каталоге: <strong>{{ author.book_count }}</strong></p>
+        {% if author.bio %}
+            <p class="text-muted" style="margin-top:.75rem; font-size:.82rem;">{{ author.bio }}</p>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p class="text-muted">Авторы не найдены.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

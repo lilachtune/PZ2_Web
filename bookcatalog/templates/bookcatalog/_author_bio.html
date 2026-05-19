@@ -1,0 +1,13 @@
+<!--
+    _author_bio.html — краткая биография автора.
+    Подключается через {% include "bookcatalog/_author_bio.html" with author=... %}
+-->
+<div class="card" style="margin-top:1rem;">
+    <h3 style="font-size:.95rem; margin-bottom:.75rem;">Об авторе</h3>
+    <p style="font-size:.875rem; font-weight:bold; margin-bottom:.4rem;">{{ author.full_name }}</p>
+    {% if author.bio %}
+        <p class="text-muted" style="font-size:.82rem; line-height:1.5;">{{ author.bio }}</p>
+    {% else %}
+        <p class="text-muted" style="font-size:.82rem;">Биография не добавлена.</p>
+    {% endif %}
+</div>

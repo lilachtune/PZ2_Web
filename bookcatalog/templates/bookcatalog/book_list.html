@@ -1,0 +1,51 @@
+{% extends "bookcatalog/base.html" %}
+{% load book_tags %}
+
+{# ════════════════════════════════════════════════════════════════════
+   book_list.html
+   Наследует base.html через {% extends %}.
+
+   Встроенные теги/фильтры (3):
+     1. {% for %}...{% empty %}  — цикл по книгам, жанрам
+     2. {% if %}                 — условная логика
+     3. |date                    — дата добавления (в _book_card.html)
+
+   Кастомные теги/фильтры (3) — используются здесь и в _book_card.html:
+     1. {% star_rating %}        — простой тег: звёзды рейтинга
+     2. {% current_year %}       — простой тег: год в футере
+     3. |rubles                  — фильтр: форматирование цены
+════════════════════════════════════════════════════════════════════ #}
+
+{% block title %}Каталог книг | КнигоМир{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">📖 Каталог книг</h1>
+
+{# ── Фильтр по жанрам ──────────────────────────────────────────── #}
+<div class="filter-bar">
+    <a href="{% url 'bookcatalog:book-list' %}"
+       class="filter-btn {% if not active_genre %}active{% endif %}">
+        Все жанры
+    </a>
+    {# Встроенный тег for #}
+    {% for genre in genres %}
+        <a href="?genre={{ genre.slug }}"
+           class="filter-btn {% if active_genre.slug == genre.slug %}active{% endif %}">
+            {{ genre.name }}
+        </a>
+    {% endfor %}
+</div>
+
+{# ── Список книг через {% include %} ──────────────────────────── #}
+{% for book in books %}
+    {% include "bookcatalog/_book_card.html" with book=book %}
+{% empty %}
+    {# Встроенный тег empty внутри for #}
+    <div class="card" style="text-align:center; padding:3rem;">
+        <p style="font-size:2rem;">📭</p>
+        <p class="text-muted">Книг не найдено. Попробуйте другой жанр.</p>
+    </div>
+{% endfor %}
+
+{% endblock %}

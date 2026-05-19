@@ -1,0 +1,201 @@
+{% load book_tags %}<!DOCTYPE html>
+<!--
+    Базовый шаблон — base.html
+    Все страницы наследуются от него через {% extends "bookcatalog/base.html" %}
+    Определяет блоки: title, extra_css, content, extra_js
+-->
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {# ══ Блок title — дочерние шаблоны переопределяют заголовок вкладки ══ #}
+    <title>{% block title %}{{ page_title }} | КнигоМир{% endblock %}</title>
+
+    <style>
+        /* ── Reset & Base ─────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink:     #1a1a2e;
+            --paper:   #f5f0e8;
+            --cream:   #fffdf7;
+            --accent:  #c0392b;
+            --gold:    #d4a017;
+            --muted:   #7f8c8d;
+            --border:  #ddd5c4;
+            --shadow:  rgba(26,26,46,.12);
+            --radius:  6px;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: var(--paper);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.7;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* ── Header ───────────────────────────────────────────────── */
+        header {
+            background: var(--ink);
+            color: var(--paper);
+            padding: 0 2rem;
+            border-bottom: 3px solid var(--gold);
+        }
+        .header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--gold);
+            letter-spacing: .03em;
+        }
+        .logo span { color: var(--paper); font-weight: normal; }
+
+        nav a {
+            color: var(--paper);
+            margin-left: 1.5rem;
+            font-family: Arial, sans-serif;
+            font-size: .875rem;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+        }
+        nav a:hover { color: var(--gold); text-decoration: none; }
+
+        /* ── Main layout ──────────────────────────────────────────── */
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            flex: 1;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: .5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ── Cards ────────────────────────────────────────────────── */
+        .card {
+            background: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 2px 6px var(--shadow);
+            transition: box-shadow .2s;
+        }
+        .card:hover { box-shadow: 0 4px 14px var(--shadow); }
+
+        /* ── Badges ───────────────────────────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: .15rem .55rem;
+            border-radius: 3px;
+            font-size: .75rem;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+            letter-spacing: .03em;
+        }
+        .badge-available    { background: #d5f5e3; color: #1e8449; }
+        .badge-reserved     { background: #fef9e7; color: #b7950b; }
+        .badge-out_of_stock { background: #fadbd8; color: #922b21; }
+
+        /* ── Stars ────────────────────────────────────────────────── */
+        .stars { font-size: 1.1rem; }
+        .star.full  { color: var(--gold); }
+        .star.empty { color: var(--border); }
+        .rating-num { font-size: .8rem; color: var(--muted); margin-left: .25rem; font-family: Arial, sans-serif; }
+
+        /* ── Filter bar ───────────────────────────────────────────── */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            margin-bottom: 1.5rem;
+        }
+        .filter-btn {
+            padding: .3rem .9rem;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-family: Arial, sans-serif;
+            font-size: .8rem;
+            background: var(--cream);
+            color: var(--ink);
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--ink);
+            color: var(--paper);
+            border-color: var(--ink);
+            text-decoration: none;
+        }
+
+        /* ── Stats bar ────────────────────────────────────────────── */
+        .stats-bar {
+            font-family: Arial, sans-serif;
+            font-size: .8rem;
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+        /* ── Footer ───────────────────────────────────────────────── */
+        footer {
+            background: var(--ink);
+            color: var(--muted);
+            text-align: center;
+            padding: 1rem 2rem;
+            font-family: Arial, sans-serif;
+            font-size: .8rem;
+            border-top: 3px solid var(--gold);
+        }
+
+        /* ── Utility ──────────────────────────────────────────────── */
+        .text-muted { color: var(--muted); font-size: .875rem; }
+        .price { color: var(--accent); font-weight: bold; }
+        .meta { font-family: Arial, sans-serif; font-size: .8rem; color: var(--muted); }
+    </style>
+
+    {# ══ Блок extra_css — дочерние шаблоны добавляют свои стили ══ #}
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">📚 <span>Книго</span>Мир</div>
+        <nav>
+            <a href="{% url 'bookcatalog:book-list' %}">Каталог</a>
+            <a href="{% url 'bookcatalog:author-list' %}">Авторы</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+    {# ══ Блок content — главный блок страницы ══ #}
+    {% block content %}{% endblock %}
+</div>
+
+{# ══ Подключение include: подвал вынесен в отдельный файл ══ #}
+{% include "bookcatalog/_footer.html" %}
+
+{# ══ Блок extra_js — дочерние шаблоны добавляют скрипты ══ #}
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
